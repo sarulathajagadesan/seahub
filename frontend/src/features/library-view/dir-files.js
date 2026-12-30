@@ -379,6 +379,33 @@ class DirFiles extends React.Component {
     this.setState({ imageIndex: index });
   };
 
+  canDropToRoot = () => {
+    const { userPerm } = this.props;
+    if (userPerm === 'rw') return true;
+    const { isCustomPermission, customPermission } = Utils.getUserPermission(userPerm);
+    return Boolean(isCustomPermission && customPermission.permission.modify);
+  };
+
+  isInternalDirentDrag = (e) => {
+    if (Utils.isIEBrowser()) return false;
+    return Array.from(e.dataTransfer?.types || []).includes('application/drag-item-info');
+  };
+
+  onHeaderDrop = (e) => {
+    if (Utils.isIEBrowser() || e.dataTransfer.files.length) return;
+    const rawData = e.dataTransfer.getData('application/drag-item-info');
+    if (!rawData) return;
+    const dragStartNodeData = JSON.parse(rawData);
+    if (Array.isArray(dragStartNodeData)) {
+      if (!dragStartNodeData.length || dragStartNodeData[0].nodeParentPath === '/') return;
+      this.props.onItemsMove(this.props.currentRepoInfo, '/');
+      return;
+    }
+    const { nodeDirent, nodeParentPath } = dragStartNodeData;
+    if (nodeParentPath === '/') return;
+    this.props.onItemMove(this.props.currentRepoInfo, nodeDirent, '/', nodeParentPath);
+  };
+
   render() {
     const { repoID, currentRepoInfo, userPerm } = this.props;
     const { isCustomPermission, customPermission } = Utils.getUserPermission(userPerm);
@@ -403,6 +430,8 @@ class DirFiles extends React.Component {
           stateStorageKey="files"
           title={gettext('Files')}
           renderHeaderOperations={this.renderTreeSectionHeaderOperations}
+          isHeaderDropAllowed={this.isInternalDirentDrag}
+          onHeaderDrop={this.canDropToRoot() ? this.onHeaderDrop : undefined}
         >
           <TreeView
             repoID={repoID}

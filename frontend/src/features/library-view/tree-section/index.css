@@ -32,6 +32,11 @@
   background-color: var(--bs-nav-hover-bg);
 }
 
+.tree-section .tree-section-header.tree-section-header-drop,
+.tree-section .tree-section-header.tree-section-header-drop:hover {
+  background-color: rgb(200, 220, 240);
+}
+
 .tree-section .tree-section-header .tree-section-header-title {
   flex: 1;
   overflow: hidden;
